@@ -1,0 +1,174 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+int currentCapacity = 6;
+
+int baseStrength = 3;
+int minStrength = 1;
+int maxStrength = 5;
+
+int baseSweetness = 0;
+int minSweetness = 0;
+int maxSweetness = 3;
+
+int selectedStrength = 3;
+int selectedSweetness = 0;
+
+struct coffee {
+    char name[20];
+    double price;
+    int strength;
+    int sweetness;
+};
+
+struct coffee customCoffee(char customName[], double customPrice, int l) {
+    struct coffee customCoffee;
+
+    for (int i = 0; i < l; i++) {
+    // for (int i = 0; i < sizeof(customName); i++) {
+        customCoffee.name[i] = customName[i];
+    }
+
+    customCoffee.name[l] = '\0';
+    // customCoffee.name[sizeof(customName)] = '\0';
+
+    customCoffee.price = customPrice;
+    customCoffee.strength = baseStrength;
+    customCoffee.sweetness = baseSweetness;
+
+    return customCoffee;
+}
+
+void printCoffee(struct coffee coffee[], int size) {
+    for (int i = 0; i < size; i++) {
+        printf("%d. %s Cena: %.2f zł\n",i + 1, coffee[i].name, coffee[i].price);
+    }
+}
+
+void addStrength() {
+    if (selectedStrength == maxStrength) {
+        selectedStrength = minStrength;
+    } else {
+        selectedStrength++;
+    }
+}
+
+void addSugar() {
+    if (selectedSweetness == maxSweetness) {
+        selectedSweetness = minSweetness;
+    } else {
+        selectedSweetness++;
+    }
+}
+
+void coffeeMenu(struct coffee coffeeMenu[]) {
+    struct coffee americano = customCoffee("Americano", 5.50, sizeof("Americano"));
+    struct coffee espresso = customCoffee("Espresso", 4.00, sizeof("Espresso"));
+    struct coffee dopio = customCoffee("Espresso dopio", 5.00, sizeof("Espresso dopio"));
+    struct coffee cappucino = customCoffee("Cappucino", 6.00, sizeof("Cappucino"));
+    struct coffee flat = customCoffee("Flat white", 6.00, sizeof("Flat white"));
+    struct coffee latte = customCoffee("Latte", 7.00, sizeof("Latte"));
+
+    struct coffee tempMenu[] = {americano, espresso, dopio, cappucino, flat, latte};
+
+    for (int i = 0; i < sizeof(tempMenu)/sizeof(tempMenu[0]); i++) {
+        coffeeMenu[i] = tempMenu[i];
+    }
+}
+
+void testCharTab(char tab[50]) {
+    char *tempChar = tab;
+    printf(tempChar);
+    char name[] = "Coffee";
+    // char name2[];
+    struct coffee coffee0 = customCoffee("coffee 1", 1.00, sizeof("coffee 1"));
+    printf("%s\n", coffee0.name);
+    int sizeName = sizeof(name);
+    char name2[sizeName];
+    for (int i = 0; i < sizeName; i++) {
+        name2[i] = name[i];
+    }
+    printf("%s\n", name2);
+    int sizeNameElement = sizeof(name[0]);
+    int l = sizeof(name) / sizeof(name[0]);
+    printf("\nSizeName: %d\nSizeNameElement: %d\nL: %d\n", sizeName, sizeNameElement, l);
+
+    for (int i = 0; i < l; i++) {
+        printf("%c", name[i]);
+    }
+}
+
+int main(void) {
+    struct coffee coffee[currentCapacity];
+
+    coffeeMenu(coffee);
+
+    printCoffee(coffee, sizeof(coffee)/sizeof(coffee[0]));
+
+    int cart = 2;
+
+    int **positions;
+
+    positions = malloc(cart * sizeof(*positions));
+    if (positions == NULL) {
+        printf("Pusty koszyk, koniec programu\n");
+    }
+
+    int *tempInts[cart];
+    &tempInts = {1, 2};
+
+    for (int i = 0; i < cart; i++) {
+        if (positions[i] == NULL) {
+            positions[i] = tempInts[i];
+        }
+    }
+
+    cart++;
+    int tempInt = 1;
+
+    for (int i = 0; i < cart; i++) {
+        if (positions[i] == NULL) {
+            positions[i] = &tempInt;
+        }
+    }
+
+    for (int i = 0; i < cart; i++) {
+        printf("%d, ", positions[i]);
+    }
+
+    struct coffee **order;
+
+    order = malloc(cart * sizeof(*order));
+    if (order == NULL) {
+        printf("Pusty koszyk, koniec programu\n");
+    }
+
+    struct coffee orderedCoffee = coffee[0];
+
+    for (int i = 0; i < cart; i++) {
+        if (order[i] == NULL) {
+            order[i] = &coffee[i];
+            // break;
+        }
+    }
+
+    cart++;
+
+    order = malloc(cart * sizeof(*order));
+    if (order == NULL) {
+        printf("Pusty koszyk, koniec programu\n");
+    }
+
+    for (int i = 0; i < cart; i++) {
+        if (order[i] == NULL) {
+            order[i] = &orderedCoffee;
+        }
+    }
+
+    printf("\nTest 1 elementu tablicy: %s\n", coffee[0].name);
+    printf("Test 1 elementu zamówienia: %s\n", order[0]->name);
+
+    printCoffee(*order, cart);
+
+    return 0;
+}

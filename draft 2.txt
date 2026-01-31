@@ -1,0 +1,179 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+int currentCapacity = 6;
+
+int baseStrength = 3;
+int minStrength = 1;
+int maxStrength = 5;
+
+int baseSweetness = 0;
+int minSweetness = 0;
+int maxSweetness = 3;
+
+int selectedStrength = 3;
+int selectedSweetness = 0;
+
+struct coffee {
+    char name[20];
+    double price;
+    int strength;
+    int sweetness;
+};
+
+struct coffee customCoffee(char customName[], double customPrice, int l) {
+    struct coffee customCoffee;
+
+    // for (int i = 0; i < l; i++) {
+    // // for (int i = 0; i < sizeof(customName); i++) {
+    //     customCoffee.name[i] = customName[i];
+    // }
+
+    // customCoffee.name[l] = '\0';
+    // // customCoffee.name[sizeof(customName)] = '\0';
+
+    strcpy(customCoffee.name, customName);
+    customCoffee.price = customPrice;
+    customCoffee.strength = baseStrength;
+    customCoffee.sweetness = baseSweetness;
+
+    return customCoffee;
+}
+
+void printCoffee(struct coffee coffee[], int size) {
+    for (int i = 0; i < size; i++) {
+        printf("%d. %s Cena: %.2f zł\n",i + 1, coffee[i].name, coffee[i].price);
+    }
+}
+
+void addStrength() {
+    if (selectedStrength == maxStrength) {
+        selectedStrength = minStrength;
+    } else {
+        selectedStrength++;
+    }
+}
+
+void addSugar() {
+    if (selectedSweetness == maxSweetness) {
+        selectedSweetness = minSweetness;
+    } else {
+        selectedSweetness++;
+    }
+}
+
+void coffeeMenu(struct coffee coffeeMenu[]) {
+    struct coffee americano = customCoffee("Americano", 5.50, sizeof("Americano"));
+    struct coffee espresso = customCoffee("Espresso", 4.00, sizeof("Espresso"));
+    struct coffee dopio = customCoffee("Espresso dopio", 5.00, sizeof("Espresso dopio"));
+    struct coffee cappucino = customCoffee("Cappucino", 6.00, sizeof("Cappucino"));
+    struct coffee flat = customCoffee("Flat white", 6.00, sizeof("Flat white"));
+    struct coffee latte = customCoffee("Latte", 7.00, sizeof("Latte"));
+
+    struct coffee tempMenu[] = {americano, espresso, dopio, cappucino, flat, latte};
+
+    for (int i = 0; i < sizeof(tempMenu)/sizeof(tempMenu[0]); i++) {
+        coffeeMenu[i] = tempMenu[i];
+    }
+}
+
+struct coffee selectCoffe(struct coffee selectedCoffee) {
+    struct coffee finalCoffee;
+
+    strcpy(finalCoffee.name, selectedCoffee.name);
+    finalCoffee.strength = selectedStrength;
+    finalCoffee.sweetness = selectedSweetness;
+    finalCoffee.price = selectedCoffee.price;
+
+    return finalCoffee;
+}
+
+void addCoffeeToCart(struct coffee ***cart, int *cartSize, struct coffee *coffeeToAdd) {
+    *cart = realloc(*cart, (*cartSize + 1) * sizeof(struct coffee*));
+    if (*cart == NULL) {
+        printf("Błąd alokacji pamięci!\n");
+        exit(1);
+    }
+
+    (*cart)[*cartSize] = coffeeToAdd;
+    (*cartSize)++;
+
+    selectedStrength = baseStrength;
+    selectedSweetness = baseSweetness;
+}
+
+void printCart(struct coffee **cart, int cartSize) {
+    printf("\nZawartość koszyka:\n");
+    for (int i = 0; i < cartSize; i++) {
+        printf("%d. %s Moc: %d Cukier: %d Cena: %.2f zł\n", i + 1, cart[i]->name, cart[i]->strength, cart[i]->sweetness, cart[i]->price);
+    }
+}
+
+void testCharTab(char tab[50]) {
+    char *tempChar = tab;
+    printf(tempChar);
+    char name[] = "Coffee";
+    // char name2[];
+    struct coffee coffee0 = customCoffee("coffee 1", 1.00, sizeof("coffee 1"));
+    printf("%s\n", coffee0.name);
+    int sizeName = sizeof(name);
+    char name2[sizeName];
+    for (int i = 0; i < sizeName; i++) {
+        name2[i] = name[i];
+    }
+    printf("%s\n", name2);
+    int sizeNameElement = sizeof(name[0]);
+    int l = sizeof(name) / sizeof(name[0]);
+    printf("\nSizeName: %d\nSizeNameElement: %d\nL: %d\n", sizeName, sizeNameElement, l);
+
+    for (int i = 0; i < l; i++) {
+        printf("%c", name[i]);
+    }
+}
+
+int main(void) {
+    struct coffee coffee[currentCapacity];
+
+    coffeeMenu(coffee);
+
+    printCoffee(coffee, sizeof(coffee)/sizeof(coffee[0]));
+
+    struct coffee **cart = NULL;
+    int cartSize = 0;
+
+    // Dodanie kawy do koszyka (przykład)
+    int choice;
+    printf("\nWybierz kawę do dodania do koszyka (1-%d): ", currentCapacity);
+    scanf("%d", &choice);
+
+    while (choice >= 1 && choice <= currentCapacity + 2) {
+        if (choice == 7) {
+            addStrength();
+        } else if (choice == 8) {
+            addSugar();
+        } else {
+            struct coffee selectedCoffee = selectCoffe(coffee[choice - 1]);
+            struct coffee tempCoffeeTab[] = {selectedCoffee};
+            printCoffee(tempCoffeeTab, 1);
+            addCoffeeToCart(&cart, &cartSize, &selectedCoffee);
+            // addCoffeeToCart(&cart, &cartSize, &coffeeMenu[choice - 1]);
+        }
+        printf("\nWybierz kawę do dodania do koszyka (1-%d): ", currentCapacity);
+        scanf("%d", &choice);
+    }
+
+    // if (choice >= 1 && choice <= currentCapacity) {
+    //     addCoffeeToCart(&cart, &cartSize, &coffeeMenu[choice - 1]);
+    // } else {
+    //     printf("Niepoprawny wybór.\n");
+    // }
+
+    // Drukowanie zawartości koszyka
+    printCart(cart, cartSize);
+
+    // Zwolnienie pamięci
+    free(cart);
+
+    return 0;
+}

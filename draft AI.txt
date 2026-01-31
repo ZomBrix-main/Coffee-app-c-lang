@@ -1,0 +1,100 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+int currentCapacity = 6;
+
+int baseStrength = 3;
+int minStrength = 1;
+int maxStrength = 5;
+
+int baseSweetness = 0;
+int minSweetness = 0;
+int maxSweetness = 3;
+
+int selectedStrength = 3;
+int selectedSweetness = 0;
+
+struct coffee {
+    char name[20];
+    double price;
+    int strength;
+    int sweetness;
+};
+
+// Funkcja tworząca niestandardową kawę
+struct coffee customCoffee(char customName[], double customPrice) {
+    struct coffee customCoffee;
+    strcpy(customCoffee.name, customName);
+    customCoffee.price = customPrice;
+    customCoffee.strength = baseStrength;
+    customCoffee.sweetness = baseSweetness;
+    return customCoffee;
+}
+
+// Funkcja drukująca menu kaw
+void printCoffee(struct coffee coffee[], int size) {
+    for (int i = 0; i < size; i++) {
+        printf("%d. %s Cena: %.2f zł\n", i + 1, coffee[i].name, coffee[i].price);
+    }
+}
+
+// Funkcja dodająca kawę do koszyka
+void addCoffeeToCart(struct coffee ***cart, int *cartSize, struct coffee *coffeeToAdd) {
+    // Alokacja nowej tablicy o jeden element więcej
+    *cart = realloc(*cart, (*cartSize + 1) * sizeof(struct coffee*));
+    if (*cart == NULL) {
+        printf("Błąd alokacji pamięci!\n");
+        exit(1);
+    }
+
+    // Dodanie nowej kawy do koszyka
+    (*cart)[*cartSize] = coffeeToAdd;
+    (*cartSize)++;
+}
+
+// Funkcja drukująca koszyk
+void printCart(struct coffee **cart, int cartSize) {
+    printf("\nZawartość koszyka:\n");
+    for (int i = 0; i < cartSize; i++) {
+        printf("%d. %s Cena: %.2f zł\n", i + 1, cart[i]->name, cart[i]->price);
+    }
+}
+
+int main(void) {
+    struct coffee coffeeMenu[] = {
+        customCoffee("Americano", 5.50),
+        customCoffee("Espresso", 4.00),
+        customCoffee("Espresso dopio", 5.00),
+        customCoffee("Cappucino", 6.00),
+        customCoffee("Flat white", 6.00),
+        customCoffee("Latte", 7.00)
+    };
+
+    int coffeeMenuSize = sizeof(coffeeMenu) / sizeof(coffeeMenu[0]);
+    printf("Dostępne kawy:\n");
+    printCoffee(coffeeMenu, coffeeMenuSize);
+
+    // Inicjalizacja koszyka
+    struct coffee **cart = NULL;
+    int cartSize = 0;
+
+    // Dodanie kawy do koszyka (przykład)
+    int choice;
+    printf("\nWybierz kawę do dodania do koszyka (1-%d): ", coffeeMenuSize);
+    scanf("%d", &choice);
+
+    if (choice >= 1 && choice <= coffeeMenuSize) {
+        addCoffeeToCart(&cart, &cartSize, &coffeeMenu[choice - 1]);
+    } else {
+        printf("Niepoprawny wybór.\n");
+    }
+
+    // Drukowanie zawartości koszyka
+    printCart(cart, cartSize);
+
+    // Zwolnienie pamięci
+    free(cart);
+
+    return 0;
+}
